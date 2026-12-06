@@ -1,6 +1,6 @@
 """crispz family - CLI protocol v1: JSON spec in, JSON out.
 
-Contract shared by the whole family (crispz-studio, crispz-qwen-edit,
+Contract shared by the whole family (crispz-studio, crispz-zimage, crispz-qwen-edit,
 crispz-krea*, and comics2crispz which drives them):
 
     czp caps                       -> this tool's capabilities + running instance
@@ -47,7 +47,7 @@ from cz_core import CONFIG, APP_VERSION
 from prompt_variants import has_variants
 
 PROTOCOL = 1
-TOOL = "crispz-studio"
+TOOL = "crispz-zimage"
 # The op vocabulary of protocol v1: frozen, identical in every family
 # tool. czp accepts all of it on the command line so that an op THIS tool
 # does not implement still gets a JSON answer with exit code 3 - a machine

@@ -1,4 +1,4 @@
-# crispz-studio — Refactor plan (app.py modularization)
+# crispz-zimage — Refactor plan (app.py modularization)
 
 `app.py` is ~3.5k lines. It works and is covered by `smoke_test.py`, but should be
 split for maintainability. This is a **staged** plan: each step keeps `app.py`
@@ -65,7 +65,7 @@ Do NOT do it all at once. One module per PR, smoke-green between each.
 
 **Refactor COMPLETE (steps 0-8).** app.py is a thin entrypoint; everything lives in
 cz_* modules. Remaining: in-browser validation of the UI/CLI after the move, plus the
-optional package move (crispz_studio/) from the target layout below.
+optional package move (crispz_zimage/) from the target layout below.
 
 Recommend: do steps 6-8 with an in-browser pass each (generate, switch model, LoRA,
 faceswap, wildcards) since smoke does not exercise the stateful generation/UI paths.
@@ -105,7 +105,7 @@ entrypoint `from cz_cli import main`.
 
 ## Target layout
 ```
-crispz_studio/
+crispz_zimage/
   config.py     # CONFIG load, DEFAULT_*, paths, profiles, _log/_dbg, LOG_LEVEL
   models.py     # _ensure_base/get_pipe, checkpoints/LoRA/transformer, list_*, FP8 filter
   generate.py   # generate / txt2img_run / img2img run / outpaint / inpaint / omni
@@ -117,7 +117,7 @@ crispz_studio/
   assetbrowser.py # SPA + ab_reindex
   ui.py         # build_ui (Gradio) + handlers
   cli.py        # argparse + cli_main + serve
-app.py          # thin entrypoint -> from crispz_studio.cli import main
+app.py          # thin entrypoint -> from crispz_zimage.cli import main
 ```
 
 ## Ordering (lowest risk first)

@@ -1,4 +1,4 @@
-"""crispz-studio - Z-Image txt2img + an upscaler/detailer (standalone, without ComfyUI).
+"""crispz-zimage - Z-Image txt2img + an upscaler/detailer (standalone, without ComfyUI).
 
 A thin entry point. All the code has been cut into cz_* modules:
   cz_core (config/paths/logging/device) · cz_imageio (image I/O) · cz_prompt (styles/
