@@ -2,7 +2,7 @@
   "manifest_version": 1,
   "id": "crispz-zimage",
   "name": "crispz-zimage - Z-Image upscaler + detailer",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "description": "ESRGAN upscale + Z-Image Turbo refinement pass (img2img BF16), from crispz-zimage. External process, invoked via CLI.",
   "repo": "https://github.com/mikecastrodemaria/crispz-zimage",
   "license_note": "Models pulled separately (HuggingFace for Z-Image, local ESRGAN folder).",
