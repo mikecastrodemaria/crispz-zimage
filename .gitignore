@@ -43,6 +43,8 @@ upscale_models/*
 checkpoints/
 loras/
 faceswap/
+# Style -> LoRA (Z-Image-i2L): DiffSynth model cache (~20 GB+)
+models-i2l/
 *.pth
 *.safetensors
 *.onnx

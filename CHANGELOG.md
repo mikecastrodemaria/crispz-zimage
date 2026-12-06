@@ -8,6 +8,11 @@ The app version lives in `cz_core.py` (`APP_VERSION`) and is shown in the browse
 
 - **crispz-zimage** (2026-12-06): new independent repo, full history kept from v1.17.0.
   Name, protocol tool id, User-Agent, titles, scripts and docs say crispz-zimage.
+- **Style -> LoRA prototype, step 1** (2026-12-06): `i2l/i2l_make_lora.py` turns 1 to ~8
+  style images into a Z-Image base LoRA with DiffSynth-Studio's Z-Image-i2L, in an isolated
+  `.venv-i2l` (`install_i2l.bat/.sh`, `i2l_make_lora.bat/.sh`). Output in the diffusers
+  layout, saved to `loras/i2l/`; `--report` logs per-phase VRAM, `--preview` renders the
+  DiffSynth reference. No UI yet. See `i2l/README.md`.
 
 ## Unreleased : performance presets and config.txt
 
