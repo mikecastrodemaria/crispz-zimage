@@ -1,4 +1,4 @@
-crispz-studio - config tutorial
+crispz-zimage - config tutorial
 ================================
 
 HOW IT WORKS
@@ -184,7 +184,7 @@ face_detailer_max_faces Max faces per image (default 4, biggest first).
 face_detailer_prompt    "" (default). Prompt for the refine of each face CROP. Empty =
                         the pass only sharpens the face the crop contains. With the
                         scene prompt, whatever it describes gets painted ONTO the
-                        face (observed: a 'CRISPZ STUDIO' sign prompt came back with
+                        face (observed: a 'CRISPZ ZIMAGE' sign prompt came back with
                         the words written on the cheeks). Same principle as
                         hand_detailer_prompt and refine_tile_prompt.
 hand_detailer           false (default). true -> '🖐 Detail hands' checked at startup:

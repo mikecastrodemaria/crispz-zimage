@@ -1,4 +1,4 @@
-"""crispz-studio - comic: the comic project model, the plate layouts, the cast.
+"""crispz-zimage - comic: the comic project model, the plate layouts, the cast.
 
 A PURELY geometric and documentary layer: no torch / cz_pipeline import, so it is
 importable and testable without a GPU (the tests run in <1s). The engine (txt2img,
@@ -716,7 +716,7 @@ def load_project(project_dir):
         data = json.load(f) or {}
     if int(data.get("schema", 0)) > SCHEMA_VERSION:
         raise ValueError(f"project schema {data.get('schema')} is newer than this build "
-                         f"(supports {SCHEMA_VERSION}); update crispz-studio")
+                         f"(supports {SCHEMA_VERSION}); update crispz-zimage")
     data.setdefault("schema", SCHEMA_VERSION)
     data.setdefault("name", "Untitled")
     data.setdefault("description", "")

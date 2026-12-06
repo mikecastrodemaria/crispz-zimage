@@ -1,4 +1,4 @@
-"""crispz-studio - Comic Studio: a comic editing SPA served in the project's folder.
+"""crispz-zimage - Comic Studio: a comic editing SPA served in the project's folder.
 
 The same mechanics as the Asset Browser (cz_assetbrowser): the HTML page (vanilla JS,
 the source in assets/comicstudio/comicstudio.html) is written INTO the project's

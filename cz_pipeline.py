@@ -1,4 +1,4 @@
-"""crispz-studio - the Z-Image core (diffusers, BF16): loading the pipelines
+"""crispz-zimage - the Z-Image core (diffusers, BF16): loading the pipelines
 (txt2img / img2img / inpaint / omni), LoRAs / checkpoints / transformer, generation and
 orchestration (generate / txt2img_run / process_one / outpaint / inpaint) + the mutable
 runtime state (current model, pipe caches, offload, guidance, stop/progress).
@@ -1459,7 +1459,7 @@ def check_omni_available():
     for repo in ("Tongyi-MAI/Z-Image-Omni-Base", "Tongyi-MAI/Z-Image-Edit"):
         try:
             req = urllib.request.Request("https://huggingface.co/api/models/" + repo,
-                                         headers={"User-Agent": "crispz-studio"})
+                                         headers={"User-Agent": "crispz-zimage"})
             with urllib.request.urlopen(req, timeout=8) as r:
                 if r.status == 200:
                     found.append(repo)
@@ -2002,7 +2002,7 @@ def restore_offload(pipe, why=""):
         else:
             pipe.to(DEVICE)
     except Exception as e:
-        _log(f"pipeline left on the CPU and NOT restored ({e}): restart crispz-studio")
+        _log(f"pipeline left on the CPU and NOT restored ({e}): restart crispz-zimage")
         return False
     _log(f"pipeline was left on the CPU{' after ' + why if why else ''} -> offload "
          f"'{off}' restored in place (no reload)")
@@ -3732,7 +3732,7 @@ _BUILD = _read_build()
 def _gen_meta(mode, prompt, negative="", seed=None, steps=None, guidance=None,
               size=None, model=None, styles=None, extra=None):
     """Builds the generation metadata dict (for the sidecar/PNG)."""
-    m = {"app": "crispz-studio", "mode": mode, "prompt": prompt or "",
+    m = {"app": "crispz-zimage", "mode": mode, "prompt": prompt or "",
          "negative": negative or "", "date": _now_stamp()}
     if seed is not None and int(seed) >= 0:
         m["seed"] = int(seed)

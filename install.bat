@@ -16,7 +16,7 @@ setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
 REM The pipeline expected for this model family. The ONLY line that differs
-REM between crispz-studio (ZImage), crispz-krea (Flux) and crispz-qwen-edit (Qwen).
+REM between crispz-zimage (ZImage), crispz-krea (Flux) and crispz-qwen-edit (Qwen).
 set CHECK_PIPE=ZImageImg2ImgPipeline
 
 REM --- flags ---
