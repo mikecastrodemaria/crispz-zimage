@@ -1,6 +1,6 @@
 """crispz family - CLI protocol v1: JSON spec in, JSON out.
 
-Contract shared by the whole family (crispz-studio, crispz-zimage, crispz-qwen-edit,
+Contract shared by the whole family (crispz-zimage, crispz-qwen-edit,
 crispz-krea*, and comics2crispz which drives them):
 
     czp caps                       -> this tool's capabilities + running instance

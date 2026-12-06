@@ -16,7 +16,7 @@ set -e
 cd "$(dirname "$0")"
 
 # The pipeline expected for this model family. The ONLY line that differs between
-# crispz-studio (ZImage), crispz-krea (Flux) and crispz-qwen-edit (Qwen).
+# crispz-zimage (ZImage), crispz-krea (Flux) and crispz-qwen-edit (Qwen).
 CHECK_PIPE=ZImageImg2ImgPipeline
 
 USE_VENV=1

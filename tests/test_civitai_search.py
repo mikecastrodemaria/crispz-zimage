@@ -1,6 +1,6 @@
 """CivitAI LoRA search + download (Models > LoRA > Search CivitAI).
 
-search_loras / download_model_file / _try_remove are copied from crispz-studio unchanged.
+search_loras / download_model_file / _try_remove are copied from crispz-zimage unchanged.
 The RANKING is not: studio compares the CivitAI base label for EQUALITY with the name the
 app gives its own model, and CivitAI does not spell them the same way -- its 'Z-Image only'
 box, ticked by default, empties every search even when real Z-Image LoRAs are in the
@@ -82,7 +82,7 @@ def _bases(dd_update):
 
 
 def test_the_configured_family_matches_the_labels_civitai_really_returns():
-    """The regression this guards is crispz-studio's: it compared for EQUALITY against its
+    """The regression this guards is crispz-zimage's: it compared for EQUALITY against its
     own name for the base ('Z-Image') while CivitAI answers 'ZImageTurbo' / 'ZImageBase',
     so the filter silently emptied every search. Each real label must be matched by the
     configured family -- otherwise the whole panel looks broken and says 'no result'."""

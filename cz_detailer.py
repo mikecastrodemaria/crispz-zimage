@@ -22,7 +22,7 @@ DETAILER_DENOISE = float(CONFIG.get("face_detailer_denoise", 0.35))
 _MAX_FACES = max(1, int(CONFIG.get("face_detailer_max_faces", 4)))
 # The prompt passed to the refine of EVERY face crop. EMPTY by default, as for the
 # hands and the tiles (refine_tile_prompt): the SCENE prompt makes it paint the scene
-# inside the crop -- seen in the act: a 'CRISPZ STUDIO sign' prompt wrote the text ON
+# inside the crop -- seen in the act: a 'CRISPZ ZIMAGE sign' prompt wrote the text ON
 # the cheeks of the refined face. Empty, the img2img only sharpens the source face.
 _FACE_PROMPT = str(CONFIG.get("face_detailer_prompt", ""))
 _TARGET = 832      # the crop's working side (the Z-Image sweet spot, /32)

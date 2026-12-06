@@ -1,14 +1,13 @@
 # Changelog
 
-All notable changes to crispz-zimage (forked from crispz-studio v1.17.0 on 2026-12-06). One versioned entry per feature.
+All notable changes to crispz-zimage. One versioned entry per feature.
 The app version lives in `cz_core.py` (`APP_VERSION`) and is shown in the browser tab title.
 
 
 ## Unreleased : crispz-zimage fork
 
-- **Renamed from crispz-studio** (2026-12-06): new independent repo `crispz-zimage`,
-  full crispz-studio history kept. Name, protocol tool id, User-Agent, titles and docs
-  now say crispz-zimage. Entries below this one predate the fork and keep the old name.
+- **crispz-zimage** (2026-12-06): new independent repo, full history kept from v1.17.0.
+  Name, protocol tool id, User-Agent, titles, scripts and docs say crispz-zimage.
 
 ## Unreleased : performance presets and config.txt
 
@@ -16,7 +15,7 @@ The app version lives in `cz_core.py` (`APP_VERSION`) and is shown in the browse
   other 'a;b' folder lists were split on os.pathsep blindly, so on Linux (the CI) a
   Windows path in a shared preferences.json broke on its drive colon ('X:/a;Y:/b' into
   'X', '/a', 'Y', '/b'; `test_lora_extra_dirs` was red on the CI of crispz-krea2 and
-  crispz-studio). One rule now, `cz_core.split_dir_spec`, used by cz_pipeline,
+  crispz-zimage). One rule now, `cz_core.split_dir_spec`, used by cz_pipeline,
   cz_civitai_batch, cz_edit_loras and cz_protocol: ';' and the POSIX ':' separate, a
   drive colon never does.
 - **CivitAI consensus at 0 steps** (2026-11-07, whole family): CivitAI publishes
@@ -557,7 +556,7 @@ the same extensions — GGUF included for models, excluded for LoRAs.
 
 Verified against the real libraries on this machine: crispz-krea **0 → 11
 models** (its whole library sits in the extra folder, the exact broken case),
-crispz-studio 39, crispz-qwen-edit 10, crispz-krea2 16.
+crispz-zimage 39, crispz-qwen-edit 10, crispz-krea2 16.
 
 Found on crispz-klein (0 → 22). Regression test:
 `tests/test_asset_browser_dirs.py`.
