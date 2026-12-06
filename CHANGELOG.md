@@ -1,9 +1,14 @@
 # Changelog
 
-All notable changes to crispz-studio. One versioned entry per feature.
+All notable changes to crispz-zimage (forked from crispz-studio v1.17.0 on 2026-12-06). One versioned entry per feature.
 The app version lives in `cz_core.py` (`APP_VERSION`) and is shown in the browser tab title.
 
 
+## Unreleased : crispz-zimage fork
+
+- **Renamed from crispz-studio** (2026-12-06): new independent repo `crispz-zimage`,
+  full crispz-studio history kept. Name, protocol tool id, User-Agent, titles and docs
+  now say crispz-zimage. Entries below this one predate the fork and keep the old name.
 
 ## Unreleased : performance presets and config.txt
 

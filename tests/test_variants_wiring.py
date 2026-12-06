@@ -1,4 +1,4 @@
-"""{a|b|c} variant groups wired into crispz-studio (prompt_variants + cz_prompt).
+"""{a|b|c} variant groups wired into crispz-zimage (prompt_variants + cz_prompt).
 
 Covers the family rules for the variant syntax:
   - rule 3: a prompt WITHOUT group gives exactly the same text, the same random

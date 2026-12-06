@@ -1,5 +1,5 @@
 @echo off
-REM Generic boot check for crispz-studio (replaces the old rtx5090 scripts).
+REM Generic boot check for crispz-zimage (replaces the old rtx5090 scripts).
 REM
 REM Diagnoses the machine BEFORE launching the app, whatever the card
 REM (RTX 50xx / 40xx / 30xx / 20xx...), and stops dead when the configuration
@@ -20,7 +20,7 @@ REM WARNING about --lan / --web: the app has NO authentication at all and serves
 REM the output folder + the model folders. See "Scope" in SECURITY.md.
 
 setlocal enabledelayedexpansion
-title crispz-studio - Boot Check
+title crispz-zimage - Boot Check
 cd /d "%~dp0"
 
 set "NORUN=0"
@@ -45,7 +45,7 @@ goto argloop
 :argdone
 
 echo ====================================================
-echo    crispz-studio - Boot Check
+echo    crispz-zimage - Boot Check
 echo ====================================================
 echo.
 
@@ -149,7 +149,7 @@ set "CF_PORT=7860"
 if defined EXPOSE (
     echo ----------------------------------------------------
     echo  [SECURITY] Network exposure requested ^(--!EXPOSE!^).
-    echo  crispz-studio has NO authentication and serves your output folder
+    echo  crispz-zimage has NO authentication and serves your output folder
     echo  as well as your model folders. Only expose it on a network you
     echo  trust. See the "Scope" section of SECURITY.md.
     echo ----------------------------------------------------
@@ -189,7 +189,7 @@ if "!NORUN!"=="1" (
     endlocal & exit /b 0
 )
 echo ====================================================
-echo    Checks OK. Starting crispz-studio...
+echo    Checks OK. Starting crispz-zimage...
 echo ====================================================
 timeout /t 2 /nobreak >nul
 call "%~dp0run.bat" %PASSTHRU%

@@ -1,4 +1,4 @@
-"""crispz-studio - the Gradio interface (build_ui) + the UI handlers + the shared
+"""crispz-zimage - the Gradio interface (build_ui) + the UI handlers + the shared
 orchestration (run / _editor_* / presets / timing), extracted from app.py (step 8).
 
 This module wires up all the cz_* (core/pipeline/esrgan/face/prompt/ollama/imageio/
@@ -1080,7 +1080,7 @@ def _missing_lora_report(missing):
 # come back labelled 'ZImageTurbo', 'ZImageBase', 'Z-Image'. Those labels are read from the API and from the
 # sidecars of a real LoRA folder, not guessed -- and that is why the comparison below is a
 # normalised PREFIX. An equality match against the app's own name for the base finds
-# NOTHING, which is what the "only" filter used to do in crispz-studio: ticked by default,
+# NOTHING, which is what the "only" filter used to do in crispz-zimage: ticked by default,
 # it silently emptied every search.
 _CIV_FAMILY = "ZImage"           # what loads here
 _CIV_PREFERRED = ""          # ranked first inside the family ("" = no sub-tier)
@@ -1998,7 +1998,7 @@ def _vram_hint(e):
         return ""
     return ("  \n**VRAM full**, even after clearing the cache: close the other GPU apps "
             "(ComfyUI...), lower Image number, the upscale factor or the number of "
-            "references. If the next render fails too, restart crispz-studio.")
+            "references. If the next render fails too, restart crispz-zimage.")
 
 
 def _with_live_preview(fn):
@@ -2304,7 +2304,7 @@ def _ui_generate(prompt, negative, styles, style_random, use_input, input_image,
                     if "CUDA" in str(e) or "out of memory" in str(e).lower():
                         msg += ("  \n**VRAM full** (another GPU app like ComfyUI still loaded? "
                                 "spill -> Windows TDR timeout). Close the other GPU apps, **restart "
-                                "crispz-studio** (the CUDA context is dead), lower refine_tile / factor.")
+                                "crispz-zimage** (the CUDA context is dead), lower refine_tile / factor.")
                     # The images already produced stay displayed/saved.
                     return _done(images, "  \n".join(reports + [msg]), img_paths)
                 images.append(last_result)
@@ -4234,7 +4234,7 @@ def build_ui():
     # Omni (multi-reference) is only offered when an Omni/Edit model is configured.
     omni_on = bool((cz_pipeline.OMNI_MODEL or "").strip())
 
-    with gr.Blocks(title=f"crispz-studio {APP_VERSION}", theme=gr.themes.Default(), css=FOOOCUS_CSS,
+    with gr.Blocks(title=f"crispz-zimage {APP_VERSION}", theme=gr.themes.Default(), css=FOOOCUS_CSS,
                    js=js_full, head=_ui_head()) as demo:
         # The output folder's gallery opens in a new tab (the Asset Browser), through
         # the button under the preview. No inline gallery panel.

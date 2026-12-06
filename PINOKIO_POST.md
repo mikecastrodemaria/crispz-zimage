@@ -1,8 +1,8 @@
-# crispz-studio 1.16: a Z-Image Turbo creation and enhancement studio, local, 1-click
+# crispz-zimage 1.16: a Z-Image Turbo creation and enhancement studio, local, 1-click
 
-![crispz-studio on an RTX 5090](https://raw.githubusercontent.com/mikecastrodemaria/crispz-studio/main/assets/screenshot.png)
+![crispz-zimage on an RTX 5090](https://raw.githubusercontent.com/mikecastrodemaria/crispz-zimage/main/assets/screenshot.png)
 
-**crispz-studio** is a Fooocus-style web studio for **Z-Image Turbo**, the distilled
+**crispz-zimage** is a Fooocus-style web studio for **Z-Image Turbo**, the distilled
 6B model that renders a clean 1024 image in about 8 steps at guidance 0. It is the
 root of the crispz family: the other studios (klein, krea, qwen-edit, flux3, moss,
 ideogram) are forks of this one, so what you learn here works everywhere. Everything
@@ -28,13 +28,13 @@ runs on your own GPU, no ComfyUI, no cloud.
 Hardware: an NVIDIA GPU; 8 GB of VRAM is enough with the GGUF quants and offload, more
 is comfortable. Z-Image Turbo is Apache 2.0, public on Hugging Face: no token.
 
-Pinokio launcher: https://github.com/mikecastrodemaria/crispz-studio.pinokio
-Source: https://github.com/mikecastrodemaria/crispz-studio
+Pinokio launcher: https://github.com/mikecastrodemaria/crispz-zimage.pinokio
+Source: https://github.com/mikecastrodemaria/crispz-zimage
 
 ## Install (Pinokio)
 
 1. In Pinokio, open **Discover** and paste
-   `https://github.com/mikecastrodemaria/crispz-studio.pinokio`.
+   `https://github.com/mikecastrodemaria/crispz-zimage.pinokio`.
 2. Click **Install**: the launcher clones the app, creates the venv, installs the
    requirements and PyTorch (CUDA 12.8 on NVIDIA, ROCm / MPS / CPU elsewhere).
 3. Click **Start**, then **Open Web UI**. The first render downloads the model.

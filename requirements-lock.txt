@@ -1,4 +1,4 @@
-# crispz-studio — a locked environment, an ISOLATED venv.
+# crispz-zimage — a locked environment, an ISOLATED venv.
 #
 # WHY THIS FILE
 # requirements.txt gives the bounds ("what has to work"). This file gives the
@@ -43,7 +43,7 @@ huggingface-hub==0.36.2
 peft==0.19.1
 sentencepiece==0.2.2
 spandrel==0.4.1
-# gguf: crispz-studio DOES have a GGUF path -- a .gguf transformer override loads through
+# gguf: crispz-zimage DOES have a GGUF path -- a .gguf transformer override loads through
 # from_single_file + diffusers' GGUFQuantizationConfig (which imports this package), and
 # list_checkpoints() filters the files on their 'general.architecture' ('lumina2' here).
 # The comment that stood here claimed the opposite and the package was missing from the
