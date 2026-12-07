@@ -1,4 +1,4 @@
-# Style -> LoRA (Z-Image-i2L) : prototype, step 1
+# Style -> LoRA (Z-Image-i2L)
 
 Turns 1 to ~8 style images into a Z-Image LoRA in one forward pass, no training, with
 [DiffSynth-Studio/Z-Image-i2L](https://huggingface.co/DiffSynth-Studio/Z-Image-i2L)
@@ -23,18 +23,27 @@ Needs Python 3.10+ and git. The models (SigLIP2-G384, DINOv3-7B, i2L decoder, ~2
 download on the first run into `models-i2l/` (gitignored). `--source modelscope` if Hugging
 Face is slow.
 
-## Make a LoRA
+## From the app
+
+Tab **Style -> LoRA** (next to Face Swap): drop the images, give a name, **Make LoRA**. The
+LoRA is written to `<loras_dir>/i2l/` and loaded in slot 1. VRAM mode `auto` picks
+`balanced` when 16 GB or more are free, else `low`. The crispz model can be unloaded first
+(checkbox, on by default); no generation runs while the LoRA is being made.
+
+## Make a LoRA from the command line
 
 ```
 i2l_make_lora.bat path\to\style_folder --name mystyle
 i2l_make_lora.bat a.jpg b.jpg c.jpg d.jpg --name mystyle --vram low
 ```
 
-| `--vram`   | What stays on the GPU                     | Expected peak (estimate) |
+| `--vram`   | What stays on the GPU                     | Peak / time (measured)   |
 |------------|-------------------------------------------|--------------------------|
-| `full`     | every model                               | ~20 GB+                  |
-| `balanced` | one model at a time (default)             | ~14-16 GB (DINOv3-7B)    |
-| `low`      | layer-by-layer streaming from RAM         | a few GB, slowest        |
+| `full`     | every model                               | 17.9 GB torch / 17 s     |
+| `balanced` | one model at a time (default)             | 12.5 GB torch / ~18 s    |
+| `low`      | layer-by-layer streaming from RAM         | 0.16 GB torch / 31 s     |
+
+Measured on an RTX 5090 (WDDM, display on), 4 images, models already cached.
 
 `--report vram.json` writes the per-phase peak VRAM (torch's own peak and the device-wide
 used memory) and timings. `--preview "a prompt"` also renders one reference image with

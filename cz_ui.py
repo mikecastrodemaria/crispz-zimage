@@ -227,6 +227,7 @@ def _filter_styles(query, selected):
 # ----------------------------------------------------------------------------
 # The Ollama functions -> cz_ollama.py (the _ui_* UI handlers stay here, further down).
 import cz_ollama  # noqa: E402
+import cz_i2l  # noqa: E402  (Style -> LoRA, runs DiffSynth in .venv-i2l)
 from cz_ollama import (  # noqa: E402,F401
     OLLAMA_URL, OLLAMA_KEEP_ALIVE, OLLAMA_CPU, _ollama_gen_opts, _ollama_http,
     _ollama_vision_models, _ollama_describe, _ollama_improve, _ollama_compose,
@@ -1428,6 +1429,52 @@ def _ui_compose(r1, r2, r3, r4, model, url):
     except Exception as e:
         return gr.update(), f"Compose failed: {e}"
     return gr.update(value=merged), f"Composed one prompt from {len(refs)} image(s) via {model}."
+
+
+def _ui_i2l_make(files, name, mode, free_first):
+    """Style -> LoRA (cz_i2l): runs i2l/i2l_make_lora.py in .venv-i2l and streams its log.
+    Outputs: log, status, every LoRA dropdown, slot 1's weight. On success the LoRA list is
+    refreshed and the new file goes into slot 1 at weight 1.0."""
+    keep = tuple(gr.update() for _ in range(MAX_LORA_SLOTS)) + (gr.update(),)
+    ok, msg = cz_i2l.available()
+    if not ok:
+        yield ("", f"**Not available.** {msg}") + keep
+        return
+    paths = [f if isinstance(f, str) else getattr(f, "name", None) for f in (files or [])]
+    paths = [p for p in paths if p and os.path.isfile(p)]
+    if not paths:
+        yield ("", "Add 1 to 8 style images first.") + keep
+        return
+    if len(paths) > cz_i2l.MAX_IMAGES:
+        yield ("", f"{len(paths)} images: keep {cz_i2l.MAX_IMAGES} at most "
+                   "(the LoRA rank grows by 4 per image).") + keep
+        return
+    nm = cz_i2l.safe_name(name) or "i2l_" + datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    folder = os.path.join(cz_pipeline.LORAS_DIR, "i2l")
+    os.makedirs(folder, exist_ok=True)
+    out = cz_i2l.unique_path(folder, nm)
+    lines = []
+    status = f"Making `{os.path.basename(out)}` from {len(paths)} image(s)..."
+    yield ("", status) + keep
+    t0 = time.time()
+    for kind, val in cz_i2l.run(paths, out, mode, lock=cz_pipeline._GPU_LOCK,
+                                before=(free_vram if free_first else None)):
+        if kind == "log":
+            lines.append(val)
+            yield ("\n".join(lines[-200:]), status) + keep
+        elif kind == "error":
+            yield ("\n".join(lines[-200:]), f"**Failed:** {val}") + keep
+            return
+        else:
+            rel = cz_i2l.lora_slot_name(val.get("lora", out), cz_pipeline._lora_dirs())
+            choices = ["None"] + list_loras()
+            done = (f"LoRA ready in {time.time() - t0:.0f}s: `{val.get('lora', out)}`"
+                    + (" -> loaded in slot 1 (weight 1.0)." if rel in choices else "."))
+            dds = [gr.update(choices=choices, value=rel) if i == 0 and rel in choices
+                   else gr.update(choices=choices) for i in range(MAX_LORA_SLOTS)]
+            lw = gr.update(value=1.0) if rel in choices else gr.update()
+            yield ("\n".join(lines[-200:]), done) + tuple(dds) + (lw,)
+            return
 
 
 def _ui_remove_bg(image, history, save_mode, output_dir):
@@ -4658,6 +4705,29 @@ def build_ui():
                                          "1 = maximum fidelity to the swap. Ignored by GFPGAN.")
                                 faceswap_quality_status = gr.Markdown("")
 
+                        with gr.Tab("Style -> LoRA"):
+                            gr.Markdown(
+                                "*Turns 1 to 8 images of ONE style into a LoRA in a single "
+                                "pass, no training (DiffSynth **Z-Image-i2L**, isolated "
+                                "`.venv-i2l`). The LoRA targets **Z-Image Base**: use the base "
+                                "checkpoint, guidance ~4, 30-50 steps, weight 1.0. On Turbo the "
+                                "style only partly transfers (try weight 1.3-1.5).*")
+                            i2l_files = gr.File(label="Style images (1-8)", file_count="multiple",
+                                                file_types=["image"], type="filepath")
+                            with gr.Row():
+                                i2l_name = gr.Textbox(label="LoRA name", placeholder="my_style",
+                                                      scale=2)
+                                i2l_mode = gr.Radio(list(cz_i2l.MODES), value="auto",
+                                                    label="VRAM mode", scale=3,
+                                                    info="auto = balanced (~13 GB) when enough "
+                                                         "VRAM is free, else low (~2 GB, slower)")
+                            i2l_free_cb = gr.Checkbox(
+                                value=True, label="Unload the crispz model first (frees VRAM)")
+                            i2l_btn = gr.Button("Make LoRA", variant="primary", size="sm")
+                            i2l_status = gr.Markdown(cz_i2l.available()[1])
+                            i2l_log = gr.Textbox(label="Log", lines=8, max_lines=8,
+                                                 interactive=False, autoscroll=True)
+
                 with gr.Accordion("🎞 Comic (comic book projects)", open=False,
                          visible=COMIC_ENABLED):
                     gr.Markdown(
@@ -5386,6 +5456,9 @@ def build_ui():
         lora_kw_btn.click(_ui_loras_keywords, lora_dds,
                           [lora_keywords_tb, lora_status])
         lora_kw_to_prompt_btn.click(_ui_kw_to_prompt, [prompt, lora_keywords_tb], [prompt])
+        # Style -> LoRA: streams the subprocess log, then puts the new LoRA in slot 1.
+        i2l_btn.click(_ui_i2l_make, [i2l_files, i2l_name, i2l_mode, i2l_free_cb],
+                      [i2l_log, i2l_status] + lora_dds + [lora_lws[0]])
         # A CivitAI search by name (a LoRA missing from a <lora:...> or free input) +
         # a download into LORAS_DIR -> refreshes the choices of every slot.
         civ_lora_search_btn.click(_ui_civitai_lora_search, [civ_lora_q, civ_lora_zonly],
