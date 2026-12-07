@@ -1,0 +1,14 @@
+# Isolated environment for Style -> LoRA (DiffSynth-Studio Z-Image-i2L).
+# Installed into .venv-i2l by install_i2l.bat / install_i2l.sh, NEVER into the main .venv:
+# DiffSynth comes from git and pulls its own transformers/peft, while crispz pins diffusers
+# to a commit and transformers < 5.
+#
+# torch/torchvision are (re)installed by the install script AFTER this file, from the cu128
+# index (the RTX 50xx need sm_120 builds): DiffSynth's dependencies otherwise leave the PyPI
+# torch, which is CPU-only on Windows.
+#
+# DiffSynth-Studio pinned to the commit this prototype was written against (2026-12-01).
+diffsynth @ git+https://github.com/modelscope/DiffSynth-Studio@59e064d03b9ddc3c6eeed71c8c3262a2049c5acf
+huggingface_hub
+safetensors
+pillow
