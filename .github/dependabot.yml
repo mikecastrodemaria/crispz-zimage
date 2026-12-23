@@ -1,0 +1,30 @@
+# Dependabot: security updates only (no weekly version-update PRs), and never a
+# bump that breaks the pinned stack. See the comments in requirements.txt.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # 0 = version updates off, security updates still open PRs.
+    open-pull-requests-limit: 0
+    ignore:
+      # transformers 5.x needs huggingface-hub>=1.0, incompatible with the pinned
+      # diffusers commit (requirements.txt keeps <5).
+      - dependency-name: "transformers"
+        versions: [">=5"]
+      # torch stack is pinned to the cu128 wheels + matching xformers.
+      - dependency-name: "torch"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "torchvision"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "torchaudio"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Gradio 6 and Pillow 13 are API breaks, to be migrated by hand.
+      - dependency-name: "gradio"
+        versions: [">=6"]
+      - dependency-name: "pillow"
+        versions: [">=13"]
+      # rembg > 2.0.57 needs Python 3.11 (see PR #7).
+      - dependency-name: "rembg"
+        versions: [">2.0.57"]
