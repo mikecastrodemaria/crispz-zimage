@@ -3,6 +3,25 @@
 All notable changes to crispz-zimage. One versioned entry per feature.
 The app version lives in `cz_core.py` (`APP_VERSION`) and is shown in the browser tab title.
 
+## Unreleased — Style picker v2 + click-to-zoom on the render
+
+- **Style picker v2** (2026-12-23, ported from crispz-krea2): the picker shows a SHORT
+  label per style and a category filter; the ticked styles move to the top and survive
+  any search or filter. A style's full NAME stays its identity (presets, PNG metadata,
+  thumbnails, the CLI) and shows as the checkbox tooltip. Thumbnail stems are sanitized
+  to [a-z0-9_] — imported catalogs carry ':' and '&' in their names ("OF Anime & Manga:
+  ..."), and ':' is illegal in a Windows filename, so those styles could never show a
+  preview with the legacy stem.
+- **Click-to-zoom lightbox** (2026-12-23, whole family): the render always showed
+  scaled-to-fit; our CSS put a zoom-in cursor on it, but the click did nothing, in the
+  base view as in the native fullscreen — the Gradio gallery never zooms. Clicking the
+  preview image now opens a lightbox (fit to screen); a second click zooms to 1:1,
+  scrolled to the clicked point; Esc, the backdrop or the X close it. Thumbnails keep
+  their native click (select into the preview).
+- **styles/omniforge_*.json joins .gitignore** (2026-12-23), as in crispz-krea2: the
+  OmniForge MegaStyles conversion (CivitAI 2793545) is allowDerivatives=False, so the
+  converted data stays local and is never pushed.
+
 
 ## Unreleased : crispz-zimage fork
 

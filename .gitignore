@@ -90,3 +90,8 @@ cache/
 
 # Comic projects (your own books: pages, panels, exports)
 comics/
+
+# --- Styles imported from third-party catalogs (copied from crispz-krea2).
+#     OmniForge MegaStyles (CivitAI 2793545) is allowDerivatives=False, so the
+#     CONVERTED data stays local and is never pushed. ---
+styles/omniforge_*.json
