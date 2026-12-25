@@ -13,13 +13,15 @@ updates:
       # diffusers commit (requirements.txt keeps <5).
       - dependency-name: "transformers"
         versions: [">=5"]
-      # torch stack is pinned to the cu128 wheels + matching xformers.
+      # torch stack is pinned to the cu128 wheels + matching xformers: to be moved by hand,
+      # as a set (Dependabot proposes 2.13, which has no cu128 wheel). "versions" on purpose:
+      # Dependabot does not apply "update-types" to security updates.
       - dependency-name: "torch"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        versions: [">=2.9"]
       - dependency-name: "torchvision"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        versions: [">=0.24"]
       - dependency-name: "torchaudio"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        versions: [">=2.9"]
       # Gradio 6 and Pillow 13 are API breaks, to be migrated by hand.
       - dependency-name: "gradio"
         versions: [">=6"]
