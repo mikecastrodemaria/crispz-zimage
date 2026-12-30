@@ -12,6 +12,17 @@ The app version lives in `cz_core.py` (`APP_VERSION`) and is shown in the browse
   same VRAM. The time is the same.
 - An existing install keeps its torch until its dependencies are updated.
 
+## Unreleased — OOM cascade, part 2: the refine helpers no longer take a pipe argument
+
+- The 2026-12-30 retest showed the first job completing only through the OOM safety net:
+  the reload after the offload downgrade still stacked a second ~19 GB pipeline. Cause:
+  in CPython a pipe passed as an ARGUMENT stays referenced by the caller's frame (its
+  evaluation stack) and by the `_gpu_serial` wrapper's `*args` for the whole call, so
+  `pipe = None` inside the callee could never release it. `_refine_whole` and
+  `_refine_tiled` now take no pipe at all: each attempt fetches the current one itself
+  via `get_pipe("img2img")` (a dict hit when nothing changed). The detailer and the A/B
+  tool follow. A regression test pins the signatures.
+
 ## Unreleased — OOM cascade fixed: the emergency offload switch leaked the old pipeline
 
 - **The leak** (2026-12-30): when the VRAM guard fired mid-render and switched offload

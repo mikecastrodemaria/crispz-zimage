@@ -3257,8 +3257,7 @@ def _extend_to_ratio(image, ratio_w, ratio_h, prompt, steps, seed):
     if EXTEND_DENOISE > 0.001:
         _log(f"extend: seam-blend pass (img2img denoise {EXTEND_DENOISE:.2f}, "
              "original centre kept)")
-        refined = _refine_whole(get_pipe("img2img"), out, EXTEND_DENOISE,
-                                steps, prompt, seed)
+        refined = _refine_whole(out, EXTEND_DENOISE, steps, prompt, seed)
         # Paste-back mask: white = take the harmonised pass (the bands + a transition
         # margin STRADDLING the seam), black = keep the original. The margin reaches into
         # the original image then is feathered -> a blended join, an intact centre.
@@ -3503,14 +3502,17 @@ def _make_generator(seed):
 
 
 @_gpu_serial
-def _refine_whole(pipe, image, denoise, steps, prompt, seed):
+def _refine_whole(image, denoise, steps, prompt, seed):
     """A Z-Image img2img pass over the whole image (or over one tile). The slicing is set
     according to the size really processed: a 1024 tile -> OFF (fast), whole 2K+ -> ON.
     The input is ALIGNED to /32 (a resize) before the diffusion -- the transformer patchifies
     the latent by 2, and a dimension that is not /32 causes a tensor mismatch (150 vs 148) --
     then the result is brought back to the original size (the callers' contract is
-    preserved)."""
-    _set_slicing(pipe, max(image.size))
+    preserved).
+    Takes NO pipe argument on purpose: in CPython an argument stays referenced by the
+    CALLER's frame for the whole call, so the mid-run offload downgrade's free_vram()
+    could never release the old ~19 GB pipeline and a second one stacked next to it
+    (OOM cascade seen 2026-12-30). Each attempt fetches the current pipe itself."""
     orig_size = image.size
     w = round_to_multiple(image.width, 32)
     h = round_to_multiple(image.height, 32)
@@ -3519,7 +3521,8 @@ def _refine_whole(pipe, image, denoise, steps, prompt, seed):
         image = image.resize((w, h), Image.LANCZOS)
     # Two attempts at most: the VRAM guard at the first step (see generate), then a retry in 'model'.
     for _attempt in (0, 1):
-        _set_slicing(pipe, max(w, h))   # to set again on the pipe the retry reloaded
+        pipe = get_pipe("img2img")   # a dict hit when nothing changed; the downgraded one on retry
+        _set_slicing(pipe, max(w, h))
         out = _pipe_guarded(
             pipe,
             prompt=prompt or "",
@@ -3530,11 +3533,10 @@ def _refine_whole(pipe, image, denoise, steps, prompt, seed):
             guidance_scale=GUIDANCE,
             generator=_make_generator(seed),
         )
-        pipe = None   # drop the reference BEFORE the downgrade: its free_vram() must
-        # actually release the ~19 GB pipeline, not stack a second one next to it
+        pipe = None   # drop the only live reference BEFORE the downgrade check:
+        # its free_vram() must actually release the pipeline
         if not _consume_vram_downgrade():
             break
-        pipe = get_pipe("img2img")   # reload with the downgraded offload
     if out.size != orig_size:
         out = out.resize(orig_size, Image.LANCZOS)
     return out
@@ -3557,7 +3559,7 @@ def _feather_mask_np(th, tw, overlap, left, right, top, bottom):
     return mask
 
 
-def _refine_tiled(pipe, image, denoise, steps, prompt, seed, tile, overlap):
+def _refine_tiled(image, denoise, steps, prompt, seed, tile, overlap):
     """A Z-Image pass in tiles with feathered recomposition (Ultimate SD Upscale style).
     Caps the VRAM peak (one tile at a time) and makes 4K+ possible without seams.
     The same linear ramp + overlap-add as esrgan_upscale, but at scale 1 on PIL."""
@@ -3567,11 +3569,7 @@ def _refine_tiled(pipe, image, denoise, steps, prompt, seed, tile, overlap):
     if w <= tile and h <= tile:
         # A single tile = the whole image -> no duplication possible: the requested
         # denoise.
-        return _refine_whole(pipe, image, denoise, steps, prompt, seed)
-    # Multi-tile: let go of the caller's pipe. Each tile fetches the CURRENT one via
-    # get_pipe (a dict hit when nothing changed), so a mid-run offload downgrade both
-    # frees this pipeline (no stale reference pinning 19 GB) and applies to later tiles.
-    pipe = None
+        return _refine_whole(image, denoise, steps, prompt, seed)
     # Anti-duplication 1: an empty prompt per tile (the global prompt describes the
     # whole composition).
     prompt = _tile_prompt(prompt)
@@ -3604,7 +3602,7 @@ def _refine_tiled(pipe, image, denoise, steps, prompt, seed, tile, overlap):
             _progress(0.45 + 0.5 * (i - 1) / max(1, total), f"Refine tile {i}/{total}")
             crop = image.crop((x1, y1, x2, y2))
             _t_tile = time.time()
-            out = _refine_whole(get_pipe("img2img"), crop, denoise, steps, prompt, seed)
+            out = _refine_whole(crop, denoise, steps, prompt, seed)
             _log(f"  tile {i}/{total} ({cw}x{ch}) in {time.time() - _t_tile:.1f}s{_vram_str()}")
             if out.size != (cw, ch):
                 out = out.resize((cw, ch), Image.LANCZOS)
@@ -3684,13 +3682,13 @@ def process_one(image, esrgan_model, factor, denoise, steps, prompt, seed, tile,
             _log(f"refine: image {rw}x{rh} > {_AUTO_TILE_ABOVE}px -> auto-tiling (tile {rt}) "
                  "to avoid the VRAM spike (rules: auto_refine_tile_above, auto_refine_tile)")
         if rt > 0:
-            out = _refine_tiled(get_pipe("img2img"), img, denoise, steps, prompt, seed,
+            out = _refine_tiled(img, denoise, steps, prompt, seed,
                                 rt, int(refine_overlap) or 64)
         else:
             _log(f"Z-Image refine: whole image {rw}x{rh}, denoise {float(denoise):.2f}, "
                  f"{int(steps)} steps ...")
             _progress(0.5, f"Z-Image refine {rw}x{rh}...")
-            out = _refine_whole(get_pipe("img2img"), img, denoise, steps, prompt, seed)
+            out = _refine_whole(img, denoise, steps, prompt, seed)
         timings["refine"] += time.time() - t0
         return out
 
