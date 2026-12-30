@@ -12,6 +12,14 @@ The app version lives in `cz_core.py` (`APP_VERSION`) and is shown in the browse
   same VRAM. The time is the same.
 - An existing install keeps its torch until its dependencies are updated.
 
+## Unreleased — OOM diagnostics: the foreign-VRAM warning fires at OOM time too
+
+- `retry_on_oom` now logs "another process is using X GB of VRAM" the moment an OOM is
+  caught, not only before a pipeline load: a process that grabs the GPU mid-session
+  (another crispz instance, ComfyUI, Ollama) was invisible — on 2026-12-30 a Studio
+  instance took ~10 GB and ESRGAN died with no hint of why. Best-effort: after a hard
+  driver error the measurement itself fails and stays silent.
+
 ## Unreleased — OOM cascade, part 2: the refine helpers no longer take a pipe argument
 
 - The 2026-12-30 retest showed the first job completing only through the OOM safety net:

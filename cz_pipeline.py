@@ -2035,6 +2035,13 @@ def retry_on_oom(what, fn, *args, **kwargs):
         if attempt == 1:
             _log(f"{what}: out of VRAM ({str(err).strip().splitlines()[0]}), "
                  f"freeing it and retrying once")
+            # Name the culprit NOW: the load-time check only sees processes that were
+            # already there, not one (another crispz, ComfyUI, Ollama) that grabbed the
+            # GPU mid-session (seen 2026-12-30: a Studio instance took ~10 GB and ESRGAN
+            # died with no hint). Best-effort: a wedged context returns '' silently.
+            busy = gpu_busy_warning()
+            if busy:
+                _log(f"WARNING: {busy}")
         try:
             release_vram(offload=True, why=what)
         except Exception as e2:
