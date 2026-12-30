@@ -1788,7 +1788,15 @@ def free_vram():
     _TEXT_ENCODER_ACTIVE = ""  # ... nor of a replacement encoder loaded
     gc.collect()
     if DEVICE == "cuda":
-        torch.cuda.empty_cache()
+        try:
+            torch.cuda.empty_cache()
+        except Exception as e:
+            # After a hard "CUDA error: out of memory" the context can be wedged: EVERY
+            # CUDA call fails, this one included. Freeing is best-effort - raising here
+            # would turn one failed render into a crash of the NEXT handler too (seen
+            # 2026-12-29: set_offload_mode -> free_vram -> empty_cache traceback).
+            _log(f"WARNING: empty_cache failed ({str(e).strip().splitlines()[0]}) "
+                 "- the CUDA context looks unrecoverable, restart crispz-zimage")
 
 
 def is_oom(e):
@@ -2027,7 +2035,19 @@ def retry_on_oom(what, fn, *args, **kwargs):
         if attempt == 1:
             _log(f"{what}: out of VRAM ({str(err).strip().splitlines()[0]}), "
                  f"freeing it and retrying once")
-        release_vram(offload=True, why=what)
+        try:
+            release_vram(offload=True, why=what)
+        except Exception as e2:
+            # A wedged CUDA context fails here too; the original error matters more.
+            _dbg(f"{what}: release_vram failed after the OOM ({e2})")
+    if "cuda error" in str(err).lower():
+        # The RAW driver form (not torch's allocator one): after it the process's CUDA
+        # context is usually unrecoverable - every later call fails with the same error.
+        raise RuntimeError(
+            f"{what}: the GPU driver returned a hard 'CUDA error: out of memory' twice. "
+            "The CUDA context is probably unrecoverable: restart crispz-zimage. If another "
+            "app held VRAM (the log's 'another process is using X GB' warning), close it "
+            "first.") from None
     raise err
 
 
@@ -3141,6 +3161,8 @@ def generate(prompt, width, height, steps, seed, negative_prompt=""):
             guidance_scale=GUIDANCE,
             generator=_make_generator(seed),
         )
+        pipe = None   # drop the reference BEFORE the downgrade: its free_vram() must
+        # actually release the ~19 GB pipeline, not stack a second one next to it
         if not _consume_vram_downgrade():
             break
         pipe = get_pipe("txt2img")   # reload with the downgraded offload
@@ -3508,6 +3530,8 @@ def _refine_whole(pipe, image, denoise, steps, prompt, seed):
             guidance_scale=GUIDANCE,
             generator=_make_generator(seed),
         )
+        pipe = None   # drop the reference BEFORE the downgrade: its free_vram() must
+        # actually release the ~19 GB pipeline, not stack a second one next to it
         if not _consume_vram_downgrade():
             break
         pipe = get_pipe("img2img")   # reload with the downgraded offload
@@ -3544,6 +3568,10 @@ def _refine_tiled(pipe, image, denoise, steps, prompt, seed, tile, overlap):
         # A single tile = the whole image -> no duplication possible: the requested
         # denoise.
         return _refine_whole(pipe, image, denoise, steps, prompt, seed)
+    # Multi-tile: let go of the caller's pipe. Each tile fetches the CURRENT one via
+    # get_pipe (a dict hit when nothing changed), so a mid-run offload downgrade both
+    # frees this pipeline (no stale reference pinning 19 GB) and applies to later tiles.
+    pipe = None
     # Anti-duplication 1: an empty prompt per tile (the global prompt describes the
     # whole composition).
     prompt = _tile_prompt(prompt)
@@ -3576,7 +3604,7 @@ def _refine_tiled(pipe, image, denoise, steps, prompt, seed, tile, overlap):
             _progress(0.45 + 0.5 * (i - 1) / max(1, total), f"Refine tile {i}/{total}")
             crop = image.crop((x1, y1, x2, y2))
             _t_tile = time.time()
-            out = _refine_whole(pipe, crop, denoise, steps, prompt, seed)
+            out = _refine_whole(get_pipe("img2img"), crop, denoise, steps, prompt, seed)
             _log(f"  tile {i}/{total} ({cw}x{ch}) in {time.time() - _t_tile:.1f}s{_vram_str()}")
             if out.size != (cw, ch):
                 out = out.resize((cw, ch), Image.LANCZOS)
@@ -3646,7 +3674,8 @@ def process_one(image, esrgan_model, factor, denoise, steps, prompt, seed, tile,
 
     def _refine_stage(img):
         t0 = time.time()
-        pipe = load_pipe()
+        load_pipe()   # ensure the base is loaded; no local reference is kept - the
+        # refine helpers fetch the derived img2img pipe themselves (see _refine_tiled)
         rw, rh = img.size
         rt = int(refine_tile)
         # Anti-crash guard rail: a whole-image refine that is too large (4K+) -> auto-tiling.
@@ -3655,13 +3684,13 @@ def process_one(image, esrgan_model, factor, denoise, steps, prompt, seed, tile,
             _log(f"refine: image {rw}x{rh} > {_AUTO_TILE_ABOVE}px -> auto-tiling (tile {rt}) "
                  "to avoid the VRAM spike (rules: auto_refine_tile_above, auto_refine_tile)")
         if rt > 0:
-            out = _refine_tiled(pipe, img, denoise, steps, prompt, seed,
+            out = _refine_tiled(get_pipe("img2img"), img, denoise, steps, prompt, seed,
                                 rt, int(refine_overlap) or 64)
         else:
             _log(f"Z-Image refine: whole image {rw}x{rh}, denoise {float(denoise):.2f}, "
                  f"{int(steps)} steps ...")
             _progress(0.5, f"Z-Image refine {rw}x{rh}...")
-            out = _refine_whole(pipe, img, denoise, steps, prompt, seed)
+            out = _refine_whole(get_pipe("img2img"), img, denoise, steps, prompt, seed)
         timings["refine"] += time.time() - t0
         return out
 

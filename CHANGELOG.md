@@ -12,6 +12,21 @@ The app version lives in `cz_core.py` (`APP_VERSION`) and is shown in the browse
   same VRAM. The time is the same.
 - An existing install keeps its torch until its dependencies are updated.
 
+## Unreleased — OOM cascade fixed: the emergency offload switch leaked the old pipeline
+
+- **The leak** (2026-12-30): when the VRAM guard fired mid-render and switched offload
+  'none' -> 'model', `free_vram()` dropped the globals but the running job still held the
+  old pipeline in its local variables (txt2img loop, `_refine_stage` -> `_refine_tiled` ->
+  `_refine_whole`): ~19 GB stayed pinned, the reload stacked a second pipeline on top
+  (30+ GB allocated) and the render died in OOM. Worse, the next tiles kept using the
+  STALE all-on-GPU pipe. Now every holder lets go before the downgrade and each tile
+  fetches the CURRENT pipe via `get_pipe` (a dict hit when nothing changed).
+- **Wedged-context hardening**: after a hard "CUDA error: out of memory" (the raw driver
+  form), every CUDA call fails, `torch.cuda.empty_cache()` included - `free_vram` and
+  `retry_on_oom` now treat freeing as best-effort instead of crashing the next handler,
+  and the second hard failure raises a clear "restart crispz-zimage" message naming the
+  likely cause (another app holding VRAM).
+
 ## Unreleased — Vision Mix: a real merge (no more "image 1, image 2") + ✎ directives
 
 - **Compose instruction hardened** (2026-12-24): the default now tells the LLM to
